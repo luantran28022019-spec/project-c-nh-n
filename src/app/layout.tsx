@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import { CartProvider } from '@/context/CartContext';
 import { getSessionUser } from '@/lib/auth';
 
 export const metadata: Metadata = {
@@ -20,9 +21,11 @@ export default async function RootLayout({
   return (
     <html lang="vi">
       <body className="flex min-h-screen flex-col bg-white text-slate-900 antialiased">
-        <Navbar user={user} />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <CartProvider>
+          <Navbar user={user} />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   );
