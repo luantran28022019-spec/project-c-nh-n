@@ -126,7 +126,7 @@ export default function Navbar({ user }: NavbarProps) {
         {/* Category Links (Desktop) */}
         <nav
           aria-label="Điều hướng chính"
-          className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-100/70 p-1 text-sm font-medium lg:flex"
+          className="hidden shrink-0 items-center gap-0.5 rounded-full border border-slate-200/80 bg-slate-100/70 p-1 text-[13px] font-medium lg:flex"
         >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -135,13 +135,13 @@ export default function Navbar({ user }: NavbarProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 transition duration-200 ${
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 transition duration-200 ${
                   active
                     ? 'bg-white text-[#0284C7] shadow-xs font-semibold'
                     : 'text-slate-600 hover:bg-white/70 hover:text-[#0F172A]'
                 }`}
               >
-                <Icon className="h-4 w-4" aria-hidden="true" />
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {item.label}
               </Link>
             );
@@ -151,7 +151,7 @@ export default function Navbar({ user }: NavbarProps) {
         {/* Search */}
         <form
           onSubmit={handleSearchSubmit}
-          className="hidden max-w-xs flex-1 md:flex"
+          className="hidden max-w-xs flex-1 md:flex lg:hidden xl:flex xl:min-w-[220px]"
         >
           <div className="relative w-full">
             <Search
@@ -163,20 +163,20 @@ export default function Navbar({ user }: NavbarProps) {
               aria-label="Tìm kiếm sản phẩm"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm điện thoại, laptop, MacBook..."
+              placeholder="Tìm sản phẩm..."
               className="w-full rounded-full border border-slate-200 bg-slate-50/90 py-2 pr-4 pl-10 text-sm text-[#0F172A] placeholder:text-slate-400 transition focus:border-[#0284C7] focus:bg-white focus:outline-none"
             />
           </div>
         </form>
 
         {/* Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2">
           <Link
             href="/cart"
             aria-label={`Giỏ hàng (${cartCount} sản phẩm)`}
-            className="relative flex min-h-[40px] items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] shadow-2xs transition duration-200 hover:border-[#0284C7] hover:text-[#0284C7]"
+            className="relative flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-[#0F172A] shadow-2xs transition duration-200 hover:border-[#0284C7] hover:text-[#0284C7]"
           >
-            <ShoppingCart className="h-4 w-4" aria-hidden="true" />
+            <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Giỏ hàng</span>
             {cartCount > 0 && (
               <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0284C7] px-1.5 text-xs font-bold text-white tabular-nums">
@@ -189,17 +189,17 @@ export default function Navbar({ user }: NavbarProps) {
             <div className="hidden items-center gap-2 sm:flex">
               <Link
                 href="/orders"
-                className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-transparent px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-200 hover:bg-slate-50 hover:text-[#0F172A]"
+                className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-transparent px-2.5 py-2 text-sm font-medium text-slate-700 transition hover:border-slate-200 hover:bg-slate-50 hover:text-[#0F172A]"
               >
-                <UserIcon className="h-4 w-4 text-[#0284C7]" aria-hidden="true" />
-                <span className="max-w-[120px] truncate">{user.name}</span>
+                <UserIcon className="h-4 w-4 shrink-0 text-[#0284C7]" aria-hidden="true" />
+                <span className="max-w-[96px] truncate">{user.name}</span>
               </Link>
               {user.role === 'ADMIN' && (
                 <Link
                   href="/admin"
-                  className="flex min-h-[38px] items-center gap-1.5 rounded-full bg-[#0F172A] px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-slate-800"
+                  className="flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-slate-800"
                 >
-                  <ShieldCheck className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden="true" />
                   Quản trị
                 </Link>
               )}
@@ -209,10 +209,10 @@ export default function Navbar({ user }: NavbarProps) {
                 disabled={loggingOut}
                 title="Đăng xuất"
                 aria-label="Đăng xuất"
-                className="flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                className="flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
               >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden xl:inline">Đăng xuất</span>
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="hidden 2xl:inline">Đăng xuất</span>
               </button>
             </div>
           ) : (
