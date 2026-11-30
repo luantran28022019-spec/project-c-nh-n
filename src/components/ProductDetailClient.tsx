@@ -1,0 +1,393 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
+import {
+  CheckCircle2,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingCart,
+  Truck,
+  Zap,
+} from 'lucide-react';
+import { formatVND } from '@/lib/format';
+import type { ProductWithVariants } from '@/lib/products';
+import type { ProductVariant } from '@/lib/types';
+
+interface StoredCartItem {
+  productId: number;
+  variantId: number;
+  slug: string;
+  name: string;
+  brand: string;
+  imageUrl: string;
+  color: string;
+  storage: string;
+  ram: string;
+  sku: string;
+  price: number;
+  stock: number;
+  quantity: number;
+}
+
+interface ProductDetailClientProps {
+  product: ProductWithVariants;
+}
+
+function addToLocalCart(
+  product: ProductWithVariants,
+  variant: ProductVariant,
+  quantity: number,
+) {
+  if (typeof window === 'undefined') return;
+
+  let cart: StoredCartItem[] = [];
+  try {
+    const raw = window.localStorage.getItem('orca_cart');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) cart = parsed;
+    }
+  } catch {
+    cart = [];
+  }
+
+  const newItem: StoredCartItem = {
+    productId: product.id,
+    variantId: variant.id,
+    slug: product.slug,
+    name: product.name,
+    brand: product.brand,
+    imageUrl: variant.image_url || product.image_url,
+    color: variant.color,
+    storage: variant.storage,
+    ram: variant.ram,
+    sku: variant.sku,
+    price: variant.price,
+    stock: variant.stock,
+    quantity,
+  };
+
+  const existingIdx = cart.findIndex((item) => item.variantId === variant.id);
+  if (existingIdx >= 0) {
+    const nextQty = Math.min(
+      variant.stock,
+      cart[existingIdx].quantity + quantity,
+    );
+    cart[existingIdx] = { ...cart[existingIdx], ...newItem, quantity: nextQty };
+  } else {
+    cart.push(newItem);
+  }
+
+  window.localStorage.setItem('orca_cart', JSON.stringify(cart));
+  window.dispatchEvent(new CustomEvent('orca:add-to-cart', { detail: newItem }));
+  window.dispatchEvent(new Event('orca:cart-updated'));
+}
+
+export default function ProductDetailClient({
+  product,
+}: ProductDetailClientProps) {
+  const router = useRouter();
+  const variants = product.variants;
+
+  const [selectedVariantId, setSelectedVariantId] = useState<number>(
+    variants[0]?.id ?? 0,
+  );
+  const [quantity, setQuantity] = useState<number>(1);
+  const [addedNotice, setAddedNotice] = useState<string>('');
+
+  const selectedVariant = useMemo(
+    () => variants.find((v) => v.id === selectedVariantId) ?? variants[0],
+    [variants, selectedVariantId],
+  );
+
+  const uniqueColors = useMemo(
+    () => Array.from(new Set(variants.map((v) => v.color))),
+    [variants],
+  );
+
+  const uniqueConfigs = useMemo(
+    () =>
+      Array.from(
+        new Set(variants.map((v) => `${v.ram} / ${v.storage}`)),
+      ),
+    [variants],
+  );
+
+  function selectByColor(color: string) {
+    if (!selectedVariant) return;
+    const exactMatch = variants.find(
+      (v) =>
+        v.color === color &&
+        v.ram === selectedVariant.ram &&
+        v.storage === selectedVariant.storage,
+    );
+    const fallback = variants.find((v) => v.color === color);
+    const target = exactMatch ?? fallback;
+    if (target) {
+      setSelectedVariantId(target.id);
+      setQuantity(1);
+    }
+  }
+
+  function selectByConfig(config: string) {
+    if (!selectedVariant) return;
+    const exactMatch = variants.find(
+      (v) =>
+        `${v.ram} / ${v.storage}` === config &&
+        v.color === selectedVariant.color,
+    );
+    const fallback = variants.find((v) => `${v.ram} / ${v.storage}` === config);
+    const target = exactMatch ?? fallback;
+    if (target) {
+      setSelectedVariantId(target.id);
+      setQuantity(1);
+    }
+  }
+
+  if (!selectedVariant) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-600">
+        Sản phẩm hiện chưa có phiên bản khả dụng.
+      </div>
+    );
+  }
+
+  const currentPrice = selectedVariant.price;
+  const hasDiscount = product.original_price > currentPrice;
+  const discountPercent = hasDiscount
+    ? Math.round(
+        ((product.original_price - currentPrice) / product.original_price) *
+          100,
+      )
+    : 0;
+  const inStock = selectedVariant.stock > 0;
+
+  function handleAddToCart() {
+    if (!inStock) return;
+    addToLocalCart(product, selectedVariant, quantity);
+    setAddedNotice('Đã thêm sản phẩm vào giỏ hàng!');
+    setTimeout(() => setAddedNotice(''), 3000);
+  }
+
+  function handleBuyNow() {
+    if (!inStock) return;
+    addToLocalCart(product, selectedVariant, quantity);
+    router.push('/cart');
+  }
+
+  return (
+    <div className="space-y-12">
+      {/* Main Product Section */}
+      <div className="grid gap-10 lg:grid-cols-2">
+        {/* Image */}
+        <div className="flex aspect-square items-center justify-center rounded-3xl border border-slate-200 bg-slate-50 p-10">
+          <img
+            src={selectedVariant.image_url || product.image_url}
+            alt={`${product.name} - ${selectedVariant.color}`}
+            className="max-h-full max-w-full object-contain"
+          />
+        </div>
+
+        {/* Info & Variant Selector */}
+        <div className="flex flex-col">
+          <div className="text-sm font-semibold uppercase tracking-wider text-[#0284C7]">
+            {product.brand}
+          </div>
+          <h1 className="mt-1 text-3xl font-bold text-[#0F172A]">
+            {product.name}
+          </h1>
+
+          <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+            <span>
+              Mã SKU:{' '}
+              <strong className="font-mono text-slate-800">
+                {selectedVariant.sku}
+              </strong>
+            </span>
+            <span>•</span>
+            <span
+              className={
+                inStock
+                  ? 'font-medium text-emerald-600'
+                  : 'font-medium text-rose-600'
+              }
+            >
+              {inStock
+                ? `Còn hàng (${selectedVariant.stock} sản phẩm)`
+                : 'Tạm hết hàng'}
+            </span>
+          </div>
+
+          {/* Price */}
+          <div className="mt-6 flex flex-wrap items-baseline gap-3 rounded-2xl bg-slate-50 p-4">
+            <span className="text-3xl font-extrabold text-[#0F172A]">
+              {formatVND(currentPrice)}
+            </span>
+            {hasDiscount && (
+              <>
+                <span className="text-base text-slate-400 line-through">
+                  {formatVND(product.original_price)}
+                </span>
+                <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-xs font-semibold text-white">
+                  Tiết kiệm {discountPercent}%
+                </span>
+              </>
+            )}
+          </div>
+
+          <p className="mt-5 text-sm leading-relaxed text-slate-600">
+            {product.description}
+          </p>
+
+          {/* Config selector (RAM / Storage) */}
+          <div className="mt-6">
+            <div className="text-sm font-semibold text-[#0F172A]">
+              Cấu hình (RAM / Bộ nhớ)
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {uniqueConfigs.map((cfg) => {
+                const isSelected =
+                  `${selectedVariant.ram} / ${selectedVariant.storage}` === cfg;
+                return (
+                  <button
+                    key={cfg}
+                    type="button"
+                    onClick={() => selectByConfig(cfg)}
+                    className={`rounded-xl border px-4 py-2 text-sm font-medium transition ${
+                      isSelected
+                        ? 'border-[#0284C7] bg-[#0284C7]/10 text-[#0284C7]'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                    }`}
+                  >
+                    {cfg}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Color selector */}
+          <div className="mt-5">
+            <div className="text-sm font-semibold text-[#0F172A]">
+              Màu sắc:{' '}
+              <span className="font-normal text-slate-600">
+                {selectedVariant.color}
+              </span>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {uniqueColors.map((color) => {
+                const isSelected = selectedVariant.color === color;
+                return (
+                  <button
+                    key={color}
+                    type="button"
+                    onClick={() => selectByColor(color)}
+                    className={`rounded-xl border px-4 py-2 text-sm font-medium transition ${
+                      isSelected
+                        ? 'border-[#0284C7] bg-[#0284C7]/10 text-[#0284C7]'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                    }`}
+                  >
+                    {color}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Quantity & Actions */}
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <div className="flex items-center rounded-xl border border-slate-200 bg-white">
+              <button
+                type="button"
+                aria-label="Giảm số lượng"
+                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                disabled={!inStock || quantity <= 1}
+                className="p-3 text-slate-600 transition hover:text-[#0F172A] disabled:opacity-40"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <span className="min-w-10 text-center text-sm font-semibold text-[#0F172A]">
+                {quantity}
+              </span>
+              <button
+                type="button"
+                aria-label="Tăng số lượng"
+                onClick={() =>
+                  setQuantity((q) => Math.min(selectedVariant.stock, q + 1))
+                }
+                disabled={!inStock || quantity >= selectedVariant.stock}
+                className="p-3 text-slate-600 transition hover:text-[#0F172A] disabled:opacity-40"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!inStock}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#0284C7] bg-white px-6 py-3 text-sm font-semibold text-[#0284C7] transition hover:bg-[#0284C7]/5 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              Thêm vào giỏ
+            </button>
+
+            <button
+              type="button"
+              onClick={handleBuyNow}
+              disabled={!inStock}
+              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#0F172A] px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Zap className="h-4 w-4" />
+              Mua ngay
+            </button>
+          </div>
+
+          {addedNotice && (
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-medium text-emerald-700">
+              <CheckCircle2 className="h-4 w-4" />
+              {addedNotice}
+            </div>
+          )}
+
+          {/* Guarantees */}
+          <div className="mt-8 grid gap-3 border-t border-slate-200 pt-6 sm:grid-cols-2">
+            <div className="flex items-center gap-3 text-sm text-slate-600">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-[#0284C7]" />
+              <span>Bảo hành chính hãng 12 tháng</span>
+            </div>
+            <div className="flex items-center gap-3 text-sm text-slate-600">
+              <Truck className="h-5 w-5 shrink-0 text-[#0284C7]" />
+              <span>Giao hàng nhanh miễn phí toàn quốc</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Technical Specs Table */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+        <h2 className="text-xl font-bold text-[#0F172A]">Thông số kỹ thuật</h2>
+        <div className="mt-4 overflow-hidden rounded-xl border border-slate-200">
+          <table className="w-full text-left text-sm">
+            <tbody>
+              {Object.entries(product.specs).map(([key, value], idx) => (
+                <tr
+                  key={key}
+                  className={idx % 2 === 0 ? 'bg-slate-50' : 'bg-white'}
+                >
+                  <th className="w-1/3 px-4 py-3 font-medium text-slate-600 sm:w-1/4">
+                    {key}
+                  </th>
+                  <td className="px-4 py-3 text-slate-900">{value}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
