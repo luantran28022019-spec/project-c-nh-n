@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Banknote,
@@ -168,6 +168,15 @@ export default function AdminDashboardClient({
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setModalOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [modalOpen]);
 
   async function refreshStats() {
     const res = await fetch('/api/admin/stats', { cache: 'no-store' });
@@ -414,16 +423,16 @@ export default function AdminDashboardClient({
 
       {/* 4 KPI Cards */}
       <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-500">
+            <span className="text-sm font-semibold text-slate-500">
               Tổng doanh thu
             </span>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-[#0284C7]">
-              <Banknote className="h-5 w-5" />
+              <Banknote className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-[#0F172A]">
+          <p className="font-display mt-3 text-2xl font-bold text-[#0F172A] tabular-nums">
             {formatVND(stats.totalRevenue)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -431,31 +440,31 @@ export default function AdminDashboardClient({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-500">
+            <span className="text-sm font-semibold text-slate-500">
               Đơn chờ xác nhận
             </span>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-              <Clock className="h-5 w-5" />
+              <Clock className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-[#0F172A]">
+          <p className="font-display mt-3 text-2xl font-bold text-[#0F172A] tabular-nums">
             {stats.pendingOrders}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Cần kiểm tra & xử lý</p>
+          <p className="mt-1 text-xs text-slate-500">Cần kiểm tra &amp; xử lý</p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-500">
+            <span className="text-sm font-semibold text-slate-500">
               Sản phẩm đang bán
             </span>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-              <ShoppingBag className="h-5 w-5" />
+              <ShoppingBag className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-[#0F172A]">
+          <p className="font-display mt-3 text-2xl font-bold text-[#0F172A] tabular-nums">
             {stats.totalActiveProducts}
           </p>
           <p className="mt-1 text-xs text-slate-500">
@@ -463,16 +472,16 @@ export default function AdminDashboardClient({
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-slate-500">
+            <span className="text-sm font-semibold text-slate-500">
               Biến thể sắp hết hàng
             </span>
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
-              <AlertTriangle className="h-5 w-5" />
+              <AlertTriangle className="h-5 w-5" aria-hidden="true" />
             </span>
           </div>
-          <p className="mt-3 text-2xl font-bold text-[#0F172A]">
+          <p className="font-display mt-3 text-2xl font-bold text-[#0F172A] tabular-nums">
             {stats.lowStockVariants}
           </p>
           <p className="mt-1 text-xs text-slate-500">Tồn kho ≤ 5 sản phẩm</p>
@@ -500,29 +509,29 @@ export default function AdminDashboardClient({
 
       {/* Tabs */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-3">
-        <div className="flex gap-2">
+        <div className="flex gap-2 rounded-full border border-slate-200 bg-white p-1 shadow-2xs">
           <button
             type="button"
             onClick={() => setActiveTab('orders')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
               activeTab === 'orders'
-                ? 'bg-[#0F172A] text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-[#0F172A] text-white shadow-2xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]'
             }`}
           >
-            <Package className="h-4 w-4" />
+            <Package className="h-4 w-4" aria-hidden="true" />
             Đơn hàng ({orders.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('products')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
               activeTab === 'products'
-                ? 'bg-[#0F172A] text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                ? 'bg-[#0F172A] text-white shadow-2xs'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]'
             }`}
           >
-            <Box className="h-4 w-4" />
+            <Box className="h-4 w-4" aria-hidden="true" />
             Sản phẩm ({products.length})
           </button>
         </div>
@@ -531,10 +540,10 @@ export default function AdminDashboardClient({
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0284C7] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0369A1]"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0284C7] px-5 py-2 text-sm font-bold text-white shadow-xs transition hover:bg-[#0369A1]"
           >
-            <Plus className="h-4 w-4" />
-            + Thêm sản phẩm
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Thêm sản phẩm
           </button>
         )}
       </div>
@@ -726,17 +735,17 @@ export default function AdminDashboardClient({
 
       {/* Products Tab */}
       {activeTab === 'products' && (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase text-slate-600">
+              <thead className="bg-[#F5F5F7] text-xs font-bold uppercase tracking-wider text-slate-600">
                 <tr>
-                  <th className="px-4 py-3">Sản phẩm</th>
-                  <th className="px-4 py-3">Danh mục</th>
-                  <th className="px-4 py-3">Giá cơ bản</th>
-                  <th className="px-4 py-3">Tổng tồn kho</th>
-                  <th className="px-4 py-3">Trạng thái</th>
-                  <th className="px-4 py-3 text-right">Thao tác</th>
+                  <th className="px-4 py-3.5">Sản phẩm</th>
+                  <th className="px-4 py-3.5">Danh mục</th>
+                  <th className="px-4 py-3.5">Giá cơ bản</th>
+                  <th className="px-4 py-3.5">Tổng tồn kho</th>
+                  <th className="px-4 py-3.5">Trạng thái</th>
+                  <th className="px-4 py-3.5 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -749,26 +758,37 @@ export default function AdminDashboardClient({
                   const isToggling = togglingProductId === product.id;
 
                   return (
-                    <tr key={product.id} className="hover:bg-slate-50/60">
+                    <tr key={product.id} className="transition hover:bg-slate-50/70">
                       <td className="px-4 py-3.5">
-                        <p className="font-semibold text-[#0F172A]">
-                          {product.name}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {product.brand} • {product.variants.length} phiên bản
-                        </p>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-[#F5F5F7] p-1">
+                            <img
+                              src={product.image_url}
+                              alt={product.name}
+                              className="h-full w-full object-contain"
+                            />
+                          </div>
+                          <div>
+                            <p className="font-bold text-[#0F172A]">
+                              {product.name}
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              {product.brand} • {product.variants.length} phiên bản
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="px-4 py-3.5 text-slate-700">
                         {CATEGORY_OPTIONS.find(
                           (c) => c.value === product.category,
                         )?.label ?? product.category}
                       </td>
-                      <td className="px-4 py-3.5 font-semibold text-[#0284C7]">
+                      <td className="px-4 py-3.5 font-bold text-[#0284C7] tabular-nums">
                         {formatVND(product.base_price)}
                       </td>
                       <td className="px-4 py-3.5">
                         <span
-                          className={`font-semibold ${
+                          className={`font-bold tabular-nums ${
                             totalStock <= 5
                               ? 'text-rose-600'
                               : 'text-slate-800'
@@ -829,20 +849,29 @@ export default function AdminDashboardClient({
 
       {/* Create / Edit Product Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-            <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-3">
-              <h2 className="text-lg font-bold text-[#0F172A]">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-product-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+        >
+          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-7">
+            <div className="mb-5 flex items-center justify-between border-b border-slate-200 pb-3.5">
+              <h2
+                id="admin-product-modal-title"
+                className="font-display text-lg font-bold text-[#0F172A]"
+              >
                 {formState.id !== null
                   ? 'Chỉnh sửa sản phẩm'
                   : 'Thêm sản phẩm mới'}
               </h2>
               <button
                 type="button"
+                aria-label="Đóng hộp thoại"
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+                className="rounded-full p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-[#0F172A]"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 

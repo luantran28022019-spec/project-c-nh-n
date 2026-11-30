@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { LogIn, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { OrcaLogoMark } from '@/components/Navbar';
 
 function getSafeRedirect(redirectParam: string | null): string | null {
   if (!redirectParam) return null;
@@ -22,6 +23,13 @@ function LoginForm() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const errorRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (error && errorRef.current) {
+      errorRef.current.focus();
+    }
+  }, [error]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -69,46 +77,46 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
+    <div className="flex min-h-[calc(100vh-140px)] flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
+      <div className="text-center sm:mx-auto sm:w-full sm:max-w-md">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-2xl font-bold tracking-tight text-[#0F172A]"
+          className="inline-flex items-center gap-2.5 text-2xl font-bold tracking-tight text-[#0F172A]"
         >
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F172A] text-white text-lg font-extrabold">
-            O
+          <OrcaLogoMark />
+          <span className="font-display">
+            Orca<span className="text-[#0284C7]">.</span>
           </span>
-          <span>Orca</span>
         </Link>
-        <h1 className="mt-4 text-2xl font-bold text-[#0F172A]">
+        <h1 className="font-display mt-5 text-2xl font-bold text-[#0F172A] sm:text-3xl">
           Đăng nhập tài khoản
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-slate-600">
           Chào mừng bạn quay lại hệ thống cửa hàng công nghệ Orca
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-6 shadow-sm border border-slate-200 rounded-2xl sm:px-8">
-          <div className="mb-6">
-            <p className="text-xs font-medium uppercase tracking-wider text-slate-500 mb-2.5">
+        <div className="rounded-3xl border border-slate-200/80 bg-white px-6 py-8 shadow-sm sm:px-8">
+          <div className="mb-6 rounded-2xl border border-slate-200/80 bg-[#F5F5F7] p-3.5">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500">
               Điền nhanh tài khoản dùng thử
             </p>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={fillDemoCustomer}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-[#0F172A] hover:border-[#0284C7] hover:text-[#0284C7] transition-colors cursor-pointer"
+                className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] shadow-2xs transition hover:border-[#0284C7] hover:text-[#0284C7]"
               >
-                <UserIcon className="h-3.5 w-3.5" />
+                <UserIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 Khách hàng demo
               </button>
               <button
                 type="button"
                 onClick={fillDemoAdmin}
-                className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-[#0F172A] hover:border-[#0284C7] hover:text-[#0284C7] transition-colors cursor-pointer"
+                className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#0F172A] shadow-2xs transition hover:border-[#0284C7] hover:text-[#0284C7]"
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Admin demo
               </button>
             </div>
@@ -117,8 +125,10 @@ function LoginForm() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
               <div
+                ref={errorRef}
                 role="alert"
-                className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+                tabIndex={-1}
+                className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500"
               >
                 {error}
               </div>
@@ -127,7 +137,7 @@ function LoginForm() {
             <div>
               <label
                 htmlFor="email"
-                className="block text-sm font-medium text-[#0F172A] mb-1.5"
+                className="mb-1.5 block text-sm font-semibold text-[#0F172A]"
               >
                 Email
               </label>
@@ -140,14 +150,14 @@ function LoginForm() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ban@orca.vn"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0284C7] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 transition focus:border-[#0284C7] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="password"
-                className="block text-sm font-medium text-[#0F172A] mb-1.5"
+                className="mb-1.5 block text-sm font-semibold text-[#0F172A]"
               >
                 Mật khẩu
               </label>
@@ -160,16 +170,16 @@ function LoginForm() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0284C7] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20"
+                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 transition focus:border-[#0284C7] focus:outline-none focus:ring-2 focus:ring-[#0284C7]/20"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#0284C7] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0369A1] disabled:opacity-60 transition-colors cursor-pointer"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#0284C7] px-4 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#0369A1] disabled:opacity-60"
             >
-              <LogIn className="h-4 w-4" />
+              <LogIn className="h-4 w-4" aria-hidden="true" />
               {loading ? 'Đang đăng nhập...' : 'Đăng nhập'}
             </button>
           </form>
@@ -197,7 +207,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-sm text-slate-500">
+        <div className="flex min-h-[60vh] items-center justify-center text-sm text-slate-500">
           Đang tải...
         </div>
       }

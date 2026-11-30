@@ -10,20 +10,23 @@ export const dynamic = 'force-dynamic';
 
 const CATEGORY_META: Record<
   ProductCategory,
-  { title: string; description: string }
+  { title: string; badge: string; description: string }
 > = {
   PHONE: {
     title: 'Điện thoại chính hãng',
+    badge: 'Smartphone Flagship',
     description:
       'Flagship iPhone, Samsung Galaxy và điện thoại cao cấp chính hãng VN/A.',
   },
   LAPTOP: {
     title: 'Laptop văn phòng & Gaming',
+    badge: 'Windows Ultrabook & Gaming',
     description:
       'Laptop mỏng nhẹ, đồ họa và gaming mạnh mẽ từ Dell, ASUS, Lenovo.',
   },
   MACBOOK: {
     title: 'MacBook chính hãng Apple',
+    badge: 'Apple Silicon M3 & M4',
     description:
       'MacBook Air và MacBook Pro chip Apple Silicon hiệu năng vượt trội.',
   },
@@ -49,20 +52,36 @@ export default async function CategoryPage({
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-slate-500">
-        <Link href="/" className="hover:text-[#0284C7]">
+      <nav aria-label="Đường dẫn" className="flex items-center gap-2 text-sm text-slate-500">
+        <Link href="/" className="transition hover:text-[#0284C7]">
           Trang chủ
         </Link>
-        <ChevronRight className="h-4 w-4" />
-        <span className="font-medium text-[#0F172A]">{meta.title}</span>
+        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        <span className="font-semibold text-[#0F172A]">{meta.title}</span>
       </nav>
 
-      {/* Category Header */}
-      <div className="rounded-3xl bg-[#0F172A] px-6 py-10 text-white sm:px-10">
-        <h1 className="text-3xl font-bold">{meta.title}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-300 sm:text-base">
-          {meta.description}
-        </p>
+      {/* Category Bento Banner */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-slate-900 to-[#075985] px-7 py-10 text-white shadow-lg sm:px-10">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-[#0284C7]/25 blur-3xl"
+        />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-sky-200">
+              {meta.badge}
+            </span>
+            <h1 className="font-display mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
+              {meta.title}
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm text-slate-200 sm:text-base">
+              {meta.description}
+            </p>
+          </div>
+          <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur tabular-nums">
+            {products.length} sản phẩm
+          </div>
+        </div>
       </div>
 
       {/* Filtered Catalog */}

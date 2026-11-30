@@ -31,6 +31,13 @@ const PRICE_RANGES: Record<
   OVER_35: { label: 'Trên 35 triệu', minPrice: 35000001 },
 };
 
+const CATEGORY_TABS: Array<{ value: ProductCategory | ''; label: string }> = [
+  { value: '', label: 'Tất cả' },
+  { value: 'PHONE', label: 'Điện thoại' },
+  { value: 'LAPTOP', label: 'Laptop' },
+  { value: 'MACBOOK', label: 'MacBook' },
+];
+
 export default function CatalogSection({
   initialProducts,
   brands,
@@ -109,71 +116,103 @@ export default function CatalogSection({
     setSearch('');
   }
 
+  const hasActiveFilter =
+    Boolean(brand) ||
+    priceRange !== 'ALL' ||
+    sort !== 'featured' ||
+    Boolean(search) ||
+    (!lockedCategory && Boolean(category));
+
   return (
     <section className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-[#0F172A]">{title}</h2>
-          <p className="text-sm text-slate-500">
-            Hiển thị {products.length} sản phẩm chính hãng
+          <h2 className="font-display text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
+            {title}
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Hiển thị{' '}
+            <strong className="font-semibold text-[#0F172A] tabular-nums">
+              {products.length}
+            </strong>{' '}
+            sản phẩm chính hãng
           </p>
         </div>
 
-        {(brand || priceRange !== 'ALL' || sort !== 'featured' || search || (!lockedCategory && category)) && (
+        {hasActiveFilter && (
           <button
             type="button"
             onClick={resetFilters}
-            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100"
+            className="inline-flex min-h-[38px] items-center gap-1.5 self-start rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-slate-700 shadow-2xs transition hover:border-[#0284C7] hover:text-[#0284C7]"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Xóa bộ lọc
           </button>
         )}
       </div>
 
       {/* Filter Bar */}
-      <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-        <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-[#0284C7]" />
-          Bộ lọc sản phẩm
+      <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <SlidersHorizontal
+              className="h-3.5 w-3.5 text-[#0284C7]"
+              aria-hidden="true"
+            />
+            Bộ lọc sản phẩm
+          </div>
+
+          {!lockedCategory && (
+            <div
+              role="group"
+              aria-label="Lọc nhanh theo danh mục"
+              className="flex flex-wrap gap-1.5"
+            >
+              {CATEGORY_TABS.map((tab) => {
+                const active = category === tab.value;
+                return (
+                  <button
+                    key={tab.label}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setCategory(tab.value)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition duration-200 ${
+                      active
+                        ? 'bg-[#0F172A] text-white shadow-xs'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {/* Search */}
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+            />
             <input
               type="search"
+              aria-label="Tìm tên sản phẩm hoặc hãng"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Tìm tên sản phẩm, hãng..."
-              className="w-full rounded-lg border border-slate-200 bg-white py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-[#0284C7] focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-3 pl-10 text-sm text-[#0F172A] placeholder:text-slate-400 transition focus:border-[#0284C7] focus:bg-white focus:outline-none"
             />
           </div>
-
-          {/* Category */}
-          {!lockedCategory && (
-            <select
-              aria-label="Danh mục"
-              value={category}
-              onChange={(e) =>
-                setCategory(e.target.value as ProductCategory | '')
-              }
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0284C7] focus:outline-none"
-            >
-              <option value="">Tất cả danh mục</option>
-              <option value="PHONE">Điện thoại</option>
-              <option value="LAPTOP">Laptop</option>
-              <option value="MACBOOK">MacBook</option>
-            </select>
-          )}
 
           {/* Brand */}
           <select
             aria-label="Hãng"
             value={brand}
             onChange={(e) => setBrand(e.target.value)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0284C7] focus:outline-none"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-[#0F172A] transition focus:border-[#0284C7] focus:bg-white focus:outline-none"
           >
             <option value="">Tất cả hãng</option>
             {brands.map((b) => (
@@ -188,7 +227,7 @@ export default function CatalogSection({
             aria-label="Khoảng giá"
             value={priceRange}
             onChange={(e) => setPriceRange(e.target.value as PriceRangeKey)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0284C7] focus:outline-none"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-[#0F172A] transition focus:border-[#0284C7] focus:bg-white focus:outline-none"
           >
             {Object.entries(PRICE_RANGES).map(([key, item]) => (
               <option key={key} value={key}>
@@ -202,7 +241,7 @@ export default function CatalogSection({
             aria-label="Sắp xếp"
             value={sort}
             onChange={(e) => setSort(e.target.value as SortOption)}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:border-[#0284C7] focus:outline-none"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-[#0F172A] transition focus:border-[#0284C7] focus:bg-white focus:outline-none"
           >
             <option value="featured">Nổi bật nhất</option>
             <option value="price_asc">Giá: Thấp đến cao</option>
@@ -217,19 +256,27 @@ export default function CatalogSection({
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-slate-100"
-            />
+              className="h-88 animate-pulse rounded-3xl border border-slate-200 bg-white p-3"
+            >
+              <div className="h-48 rounded-2xl bg-slate-100" />
+              <div className="mt-4 h-4 w-20 rounded bg-slate-100" />
+              <div className="mt-2 h-5 w-3/4 rounded bg-slate-100" />
+              <div className="mt-6 h-6 w-1/2 rounded bg-slate-100" />
+            </div>
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 py-14 text-center">
-          <p className="text-base font-medium text-slate-700">
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white py-16 text-center shadow-xs">
+          <p className="text-base font-semibold text-slate-700">
             Không tìm thấy sản phẩm phù hợp với bộ lọc hiện tại.
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            Thử đổi khoảng giá, thương hiệu hoặc xóa bộ lọc để xem toàn bộ danh mục.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 rounded-lg bg-[#0284C7] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0369A1]"
+            className="mt-5 rounded-full bg-[#0284C7] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#0369A1]"
           >
             Xem tất cả sản phẩm
           </button>

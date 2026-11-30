@@ -95,10 +95,10 @@ export default function OrderDetailView({ order }: { order: OrderWithItems }) {
   return (
     <div className="space-y-6">
       {/* Header Summary */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6">
+      <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="text-xs font-medium uppercase tracking-wider text-slate-500">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Mã đơn hàng
             </div>
             <h2 className="mt-1 font-mono text-2xl font-bold text-[#0F172A]">
@@ -111,12 +111,12 @@ export default function OrderDetailView({ order }: { order: OrderWithItems }) {
 
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${statusMeta.badgeClass}`}
+              className={`inline-flex items-center rounded-full border px-3.5 py-1 text-xs font-semibold ${statusMeta.badgeClass}`}
             >
               {statusMeta.label}
             </span>
             <span
-              className={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold ${paymentMeta.badgeClass}`}
+              className={`inline-flex items-center rounded-full border px-3.5 py-1 text-xs font-semibold ${paymentMeta.badgeClass}`}
             >
               {paymentMeta.label}
             </span>
@@ -125,29 +125,36 @@ export default function OrderDetailView({ order }: { order: OrderWithItems }) {
 
         {/* Visual Status Stepper */}
         {order.order_status === 'CANCELLED' ? (
-          <div className="mt-6 flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
-            <XCircle className="h-5 w-5 shrink-0" />
+          <div className="mt-6 flex items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm font-semibold text-rose-700">
+            <XCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
             <span>Đơn hàng này đã bị hủy.</span>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="relative mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[22px] right-[12%] left-[12%] hidden h-0.5 bg-slate-200 sm:block"
+            />
             {STEPPER_STEPS.map((step, idx) => {
               const Icon = step.icon;
               const isCompletedOrCurrent = idx <= currentStepIdx;
               const isCurrent = idx === currentStepIdx;
               return (
-                <div key={step.status} className="relative flex flex-col items-center text-center">
+                <div
+                  key={step.status}
+                  className="relative z-10 flex flex-col items-center text-center"
+                >
                   <div
                     className={`flex h-11 w-11 items-center justify-center rounded-full border-2 transition ${
                       isCompletedOrCurrent
-                        ? 'border-[#0284C7] bg-[#0284C7] text-white'
-                        : 'border-slate-200 bg-slate-50 text-slate-400'
+                        ? 'border-[#0284C7] bg-[#0284C7] text-white shadow-xs'
+                        : 'border-slate-200 bg-white text-slate-400'
                     } ${isCurrent ? 'ring-4 ring-[#0284C7]/20' : ''}`}
                   >
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <span
-                    className={`mt-2 text-xs font-semibold sm:text-sm ${
+                    className={`mt-2.5 text-xs font-semibold sm:text-sm ${
                       isCompletedOrCurrent ? 'text-[#0F172A]' : 'text-slate-400'
                     }`}
                   >
@@ -162,40 +169,52 @@ export default function OrderDetailView({ order }: { order: OrderWithItems }) {
 
       {/* Shipping & Payment Info */}
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h3 className="text-base font-bold text-[#0F172A]">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+          <h3 className="font-display text-base font-bold text-[#0F172A]">
             Thông tin nhận hàng
           </h3>
           <div className="mt-4 space-y-3 text-sm text-slate-600">
             <div className="flex items-start gap-2.5">
-              <UserIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
+              <UserIcon
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]"
+                aria-hidden="true"
+              />
               <span>
-                <strong className="text-slate-900">{order.customer_name}</strong>
+                <strong className="text-[#0F172A]">{order.customer_name}</strong>
               </span>
             </div>
             <div className="flex items-start gap-2.5">
-              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
-              <span>{order.customer_phone}</span>
+              <Phone
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]"
+                aria-hidden="true"
+              />
+              <span className="tabular-nums">{order.customer_phone}</span>
             </div>
             <div className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]" />
+              <MapPin
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#0284C7]"
+                aria-hidden="true"
+              />
               <span>{order.shipping_address}</span>
             </div>
             {order.note && (
-              <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
+              <div className="rounded-xl bg-[#F5F5F7] px-3.5 py-2.5 text-xs text-slate-600">
                 Ghi chú: {order.note}
               </div>
             )}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6">
-          <h3 className="text-base font-bold text-[#0F172A]">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs">
+          <h3 className="font-display text-base font-bold text-[#0F172A]">
             Thông tin thanh toán
           </h3>
           <div className="mt-4 space-y-3 text-sm text-slate-600">
             <div className="flex items-center gap-2.5">
-              <CreditCard className="h-4 w-4 shrink-0 text-[#0284C7]" />
+              <CreditCard
+                className="h-4 w-4 shrink-0 text-[#0284C7]"
+                aria-hidden="true"
+              />
               <span>{getPaymentMethodLabel(order.payment_method)}</span>
             </div>
             <div className="flex items-center justify-between border-t border-slate-100 pt-3">
@@ -208,7 +227,7 @@ export default function OrderDetailView({ order }: { order: OrderWithItems }) {
             </div>
             <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-base font-bold text-[#0F172A]">
               <span>Tổng cộng</span>
-              <span className="text-[#0284C7]">
+              <span className="font-display text-lg text-[#0284C7] tabular-nums">
                 {formatVND(order.total_amount)}
               </span>
             </div>
@@ -217,9 +236,9 @@ export default function OrderDetailView({ order }: { order: OrderWithItems }) {
       </div>
 
       {/* Itemized List */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs">
         <div className="border-b border-slate-200 px-6 py-4">
-          <h3 className="text-base font-bold text-[#0F172A]">
+          <h3 className="font-display text-base font-bold text-[#0F172A]">
             Sản phẩm đã đặt ({order.items.length})
           </h3>
         </div>
@@ -238,10 +257,10 @@ export default function OrderDetailView({ order }: { order: OrderWithItems }) {
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-sm font-semibold text-[#0F172A]">
+                <div className="text-sm font-bold text-[#0F172A] tabular-nums">
                   {formatVND(item.unit_price * item.quantity)}
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-slate-500 tabular-nums">
                   {formatVND(item.unit_price)} × {item.quantity}
                 </div>
               </div>
