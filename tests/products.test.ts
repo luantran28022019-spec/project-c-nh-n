@@ -8,6 +8,11 @@ import {
   getProductBySlug,
   listBrands,
 } from '@/lib/products';
+import {
+  findVariantByColor,
+  findVariantByConfig,
+  formatVariantConfig,
+} from '@/lib/variant-selection';
 
 function createSeededDb(): DatabaseSync {
   const db = new DatabaseSync(':memory:');
@@ -96,6 +101,45 @@ describe('products catalog queries', () => {
 
     const missing = getProductBySlug(db, 'non-existent-product-slug');
     expect(missing).toBeNull();
+
+    db.close();
+  });
+
+  it('test_seeded_products_preserve_color_when_switching_config', () => {
+    const db = createSeededDb();
+
+    const iphone = getProductBySlug(db, 'iphone-16-pro-max');
+    expect(iphone).not.toBeNull();
+    const variants = iphone!.variants;
+
+    const initial = variants[0];
+    expect(formatVariantConfig(initial)).toBe('8GB / 256GB');
+
+    const switchedTo512 = findVariantByConfig(
+      variants,
+      '8GB / 512GB',
+      initial.color,
+    );
+    expect(switchedTo512).toBeDefined();
+    expect(formatVariantConfig(switchedTo512!)).toBe('8GB / 512GB');
+    expect(switchedTo512!.color).toBe(initial.color);
+
+    const switchedToBlack = findVariantByColor(
+      variants,
+      'Titan Đen',
+      '8GB / 512GB',
+    );
+    expect(switchedToBlack).toBeDefined();
+    expect(switchedToBlack!.color).toBe('Titan Đen');
+    expect(formatVariantConfig(switchedToBlack!)).toBe('8GB / 512GB');
+
+    // Every seeded product exposes a full matrix of its advertised configs × colors
+    const allProducts = listProducts(db);
+    for (const product of allProducts) {
+      const configs = new Set(product.variants.map((v) => formatVariantConfig(v)));
+      const colors = new Set(product.variants.map((v) => v.color));
+      expect(product.variants.length).toBe(configs.size * colors.size);
+    }
 
     db.close();
   });

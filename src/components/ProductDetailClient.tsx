@@ -14,6 +14,12 @@ import {
 import { formatVND } from '@/lib/format';
 import type { ProductWithVariants } from '@/lib/products';
 import type { ProductVariant } from '@/lib/types';
+import {
+  findVariantByColor,
+  findVariantByConfig,
+  formatVariantConfig,
+  hasVariantCombination,
+} from '@/lib/variant-selection';
 
 interface StoredCartItem {
   productId: number;
@@ -108,23 +114,17 @@ export default function ProductDetailClient({
   );
 
   const uniqueConfigs = useMemo(
-    () =>
-      Array.from(
-        new Set(variants.map((v) => `${v.ram} / ${v.storage}`)),
-      ),
+    () => Array.from(new Set(variants.map((v) => formatVariantConfig(v)))),
     [variants],
   );
 
   function selectByColor(color: string) {
     if (!selectedVariant) return;
-    const exactMatch = variants.find(
-      (v) =>
-        v.color === color &&
-        v.ram === selectedVariant.ram &&
-        v.storage === selectedVariant.storage,
+    const target = findVariantByColor(
+      variants,
+      color,
+      formatVariantConfig(selectedVariant),
     );
-    const fallback = variants.find((v) => v.color === color);
-    const target = exactMatch ?? fallback;
     if (target) {
       setSelectedVariantId(target.id);
       setQuantity(1);
@@ -133,13 +133,7 @@ export default function ProductDetailClient({
 
   function selectByConfig(config: string) {
     if (!selectedVariant) return;
-    const exactMatch = variants.find(
-      (v) =>
-        `${v.ram} / ${v.storage}` === config &&
-        v.color === selectedVariant.color,
-    );
-    const fallback = variants.find((v) => `${v.ram} / ${v.storage}` === config);
-    const target = exactMatch ?? fallback;
+    const target = findVariantByConfig(variants, config, selectedVariant.color);
     if (target) {
       setSelectedVariantId(target.id);
       setQuantity(1);
@@ -249,7 +243,7 @@ export default function ProductDetailClient({
             <div className="mt-2 flex flex-wrap gap-2">
               {uniqueConfigs.map((cfg) => {
                 const isSelected =
-                  `${selectedVariant.ram} / ${selectedVariant.storage}` === cfg;
+                  formatVariantConfig(selectedVariant) === cfg;
                 return (
                   <button
                     key={cfg}
@@ -279,15 +273,27 @@ export default function ProductDetailClient({
             <div className="mt-2 flex flex-wrap gap-2">
               {uniqueColors.map((color) => {
                 const isSelected = selectedVariant.color === color;
+                const matchesConfig = hasVariantCombination(
+                  variants,
+                  formatVariantConfig(selectedVariant),
+                  color,
+                );
                 return (
                   <button
                     key={color}
                     type="button"
                     onClick={() => selectByColor(color)}
+                    title={
+                      matchesConfig
+                        ? undefined
+                        : 'Màu này thuộc cấu hình khác — nhấn để chuyển phiên bản phù hợp'
+                    }
                     className={`rounded-xl border px-4 py-2 text-sm font-medium transition ${
                       isSelected
                         ? 'border-[#0284C7] bg-[#0284C7]/10 text-[#0284C7]'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                        : matchesConfig
+                          ? 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                          : 'border-dashed border-slate-200 bg-slate-50 text-slate-400 hover:border-slate-300 hover:text-slate-600'
                     }`}
                   >
                     {color}

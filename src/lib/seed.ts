@@ -18,6 +18,29 @@ interface SeedVariant {
   image_url: string;
 }
 
+function buildVariantMatrix(
+  skuPrefix: string,
+  imageUrl: string,
+  configs: Array<{ code: string; ram: string; storage: string; price: number }>,
+  colors: Array<{ code: string; color: string; stock: number }>,
+): SeedVariant[] {
+  const variants: SeedVariant[] = [];
+  for (const cfg of configs) {
+    for (const clr of colors) {
+      variants.push({
+        sku: `${skuPrefix}-${cfg.code}-${clr.code}`,
+        color: clr.color,
+        storage: cfg.storage,
+        ram: cfg.ram,
+        price: cfg.price,
+        stock: clr.stock,
+        image_url: imageUrl,
+      });
+    }
+  }
+  return variants;
+}
+
 interface SeedProduct {
   slug: string;
   name: string;
@@ -78,35 +101,20 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 34990000,
     image_url: '/images/products/iphone-16-pro-max.svg',
     is_featured: 1,
-    variants: [
-      {
-        sku: 'IP16PM-256-TI',
-        color: 'Titan Sa Mạc',
-        storage: '256GB',
-        ram: '8GB',
-        price: 33990000,
-        stock: 18,
-        image_url: '/images/products/iphone-16-pro-max.svg',
-      },
-      {
-        sku: 'IP16PM-512-TN',
-        color: 'Titan Tự Nhiên',
-        storage: '512GB',
-        ram: '8GB',
-        price: 39990000,
-        stock: 12,
-        image_url: '/images/products/iphone-16-pro-max.svg',
-      },
-      {
-        sku: 'IP16PM-1TB-BL',
-        color: 'Titan Đen',
-        storage: '1TB',
-        ram: '8GB',
-        price: 45990000,
-        stock: 6,
-        image_url: '/images/products/iphone-16-pro-max.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'IP16PM',
+      '/images/products/iphone-16-pro-max.svg',
+      [
+        { code: '256', ram: '8GB', storage: '256GB', price: 33990000 },
+        { code: '512', ram: '8GB', storage: '512GB', price: 39990000 },
+        { code: '1TB', ram: '8GB', storage: '1TB', price: 45990000 },
+      ],
+      [
+        { code: 'TI', color: 'Titan Sa Mạc', stock: 18 },
+        { code: 'TN', color: 'Titan Tự Nhiên', stock: 12 },
+        { code: 'BL', color: 'Titan Đen', stock: 8 },
+      ],
+    ),
   },
   {
     slug: 'iphone-16',
@@ -127,35 +135,19 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 22990000,
     image_url: '/images/products/iphone-16.svg',
     is_featured: 1,
-    variants: [
-      {
-        sku: 'IP16-128-ULT',
-        color: 'Xanh Lưu Ly',
-        storage: '128GB',
-        ram: '8GB',
-        price: 21990000,
-        stock: 25,
-        image_url: '/images/products/iphone-16.svg',
-      },
-      {
-        sku: 'IP16-256-PNK',
-        color: 'Hồng',
-        storage: '256GB',
-        ram: '8GB',
-        price: 24990000,
-        stock: 14,
-        image_url: '/images/products/iphone-16.svg',
-      },
-      {
-        sku: 'IP16-256-BLK',
-        color: 'Đen',
-        storage: '256GB',
-        ram: '8GB',
-        price: 24990000,
-        stock: 20,
-        image_url: '/images/products/iphone-16.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'IP16',
+      '/images/products/iphone-16.svg',
+      [
+        { code: '128', ram: '8GB', storage: '128GB', price: 21990000 },
+        { code: '256', ram: '8GB', storage: '256GB', price: 24990000 },
+      ],
+      [
+        { code: 'ULT', color: 'Xanh Lưu Ly', stock: 25 },
+        { code: 'PNK', color: 'Hồng', stock: 14 },
+        { code: 'BLK', color: 'Đen', stock: 20 },
+      ],
+    ),
   },
   {
     slug: 'samsung-galaxy-s24-ultra',
@@ -176,35 +168,20 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 33990000,
     image_url: '/images/products/samsung-s24-ultra.svg',
     is_featured: 1,
-    variants: [
-      {
-        sku: 'SS-S24U-256-GRY',
-        color: 'Xám Titan',
-        storage: '256GB',
-        ram: '12GB',
-        price: 27990000,
-        stock: 15,
-        image_url: '/images/products/samsung-s24-ultra.svg',
-      },
-      {
-        sku: 'SS-S24U-512-BLK',
-        color: 'Đen Titan',
-        storage: '512GB',
-        ram: '12GB',
-        price: 31490000,
-        stock: 9,
-        image_url: '/images/products/samsung-s24-ultra.svg',
-      },
-      {
-        sku: 'SS-S24U-1TB-VLT',
-        color: 'Tím Titan',
-        storage: '1TB',
-        ram: '12GB',
-        price: 37490000,
-        stock: 4,
-        image_url: '/images/products/samsung-s24-ultra.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'SS-S24U',
+      '/images/products/samsung-s24-ultra.svg',
+      [
+        { code: '256', ram: '12GB', storage: '256GB', price: 27990000 },
+        { code: '512', ram: '12GB', storage: '512GB', price: 31490000 },
+        { code: '1TB', ram: '12GB', storage: '1TB', price: 37490000 },
+      ],
+      [
+        { code: 'GRY', color: 'Xám Titan', stock: 15 },
+        { code: 'BLK', color: 'Đen Titan', stock: 9 },
+        { code: 'VLT', color: 'Tím Titan', stock: 6 },
+      ],
+    ),
   },
   {
     slug: 'samsung-galaxy-z-flip6',
@@ -225,26 +202,18 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 28990000,
     image_url: '/images/products/samsung-z-flip6.svg',
     is_featured: 0,
-    variants: [
-      {
-        sku: 'SS-ZF6-256-BLU',
-        color: 'Xanh Maya',
-        storage: '256GB',
-        ram: '12GB',
-        price: 22990000,
-        stock: 11,
-        image_url: '/images/products/samsung-z-flip6.svg',
-      },
-      {
-        sku: 'SS-ZF6-512-SLV',
-        color: 'Xám Bạc',
-        storage: '512GB',
-        ram: '12GB',
-        price: 25990000,
-        stock: 7,
-        image_url: '/images/products/samsung-z-flip6.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'SS-ZF6',
+      '/images/products/samsung-z-flip6.svg',
+      [
+        { code: '256', ram: '12GB', storage: '256GB', price: 22990000 },
+        { code: '512', ram: '12GB', storage: '512GB', price: 25990000 },
+      ],
+      [
+        { code: 'BLU', color: 'Xanh Maya', stock: 11 },
+        { code: 'SLV', color: 'Xám Bạc', stock: 7 },
+      ],
+    ),
   },
   {
     slug: 'xiaomi-14-ultra',
@@ -265,26 +234,15 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 32990000,
     image_url: '/images/products/xiaomi-14-ultra.svg',
     is_featured: 0,
-    variants: [
-      {
-        sku: 'XM-14U-512-BLK',
-        color: 'Đen Da Thực Vật',
-        storage: '512GB',
-        ram: '16GB',
-        price: 27990000,
-        stock: 10,
-        image_url: '/images/products/xiaomi-14-ultra.svg',
-      },
-      {
-        sku: 'XM-14U-512-WHT',
-        color: 'Trắng',
-        storage: '512GB',
-        ram: '16GB',
-        price: 27990000,
-        stock: 5,
-        image_url: '/images/products/xiaomi-14-ultra.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'XM-14U',
+      '/images/products/xiaomi-14-ultra.svg',
+      [{ code: '512', ram: '16GB', storage: '512GB', price: 27990000 }],
+      [
+        { code: 'BLK', color: 'Đen Da Thực Vật', stock: 10 },
+        { code: 'WHT', color: 'Trắng', stock: 5 },
+      ],
+    ),
   },
   {
     slug: 'asus-zenbook-14-oled',
@@ -305,26 +263,18 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 31990000,
     image_url: '/images/products/asus-zenbook-14.svg',
     is_featured: 1,
-    variants: [
-      {
-        sku: 'AS-ZB14-16-512-BLU',
-        color: 'Xanh Ponder',
-        storage: '512GB SSD',
-        ram: '16GB',
-        price: 28490000,
-        stock: 14,
-        image_url: '/images/products/asus-zenbook-14.svg',
-      },
-      {
-        sku: 'AS-ZB14-32-1TB-SLV',
-        color: 'Bạc Sương Mù',
-        storage: '1TB SSD',
-        ram: '32GB',
-        price: 33490000,
-        stock: 8,
-        image_url: '/images/products/asus-zenbook-14.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'AS-ZB14',
+      '/images/products/asus-zenbook-14.svg',
+      [
+        { code: '16-512', ram: '16GB', storage: '512GB SSD', price: 28490000 },
+        { code: '32-1TB', ram: '32GB', storage: '1TB SSD', price: 33490000 },
+      ],
+      [
+        { code: 'BLU', color: 'Xanh Ponder', stock: 14 },
+        { code: 'SLV', color: 'Bạc Sương Mù', stock: 8 },
+      ],
+    ),
   },
   {
     slug: 'asus-rog-zephyrus-g16',
@@ -345,26 +295,18 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 59990000,
     image_url: '/images/products/asus-rog-g16.svg',
     is_featured: 0,
-    variants: [
-      {
-        sku: 'AS-G16-32-1TB-GRY',
-        color: 'Xám Eclipse',
-        storage: '1TB SSD',
-        ram: '32GB',
-        price: 54990000,
-        stock: 6,
-        image_url: '/images/products/asus-rog-g16.svg',
-      },
-      {
-        sku: 'AS-G16-32-2TB-WHT',
-        color: 'Trắng Bạch Kim',
-        storage: '2TB SSD',
-        ram: '32GB',
-        price: 58990000,
-        stock: 3,
-        image_url: '/images/products/asus-rog-g16.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'AS-G16',
+      '/images/products/asus-rog-g16.svg',
+      [
+        { code: '32-1TB', ram: '32GB', storage: '1TB SSD', price: 54990000 },
+        { code: '32-2TB', ram: '32GB', storage: '2TB SSD', price: 58990000 },
+      ],
+      [
+        { code: 'GRY', color: 'Xám Eclipse', stock: 6 },
+        { code: 'WHT', color: 'Trắng Bạch Kim', stock: 4 },
+      ],
+    ),
   },
   {
     slug: 'dell-xps-13-9340',
@@ -385,26 +327,18 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 42990000,
     image_url: '/images/products/dell-xps-13.svg',
     is_featured: 1,
-    variants: [
-      {
-        sku: 'DL-XPS13-16-512-SLV',
-        color: 'Bạc Platinum',
-        storage: '512GB SSD',
-        ram: '16GB',
-        price: 38990000,
-        stock: 10,
-        image_url: '/images/products/dell-xps-13.svg',
-      },
-      {
-        sku: 'DL-XPS13-32-1TB-GRP',
-        color: 'Xám Graphite',
-        storage: '1TB SSD',
-        ram: '32GB',
-        price: 45990000,
-        stock: 5,
-        image_url: '/images/products/dell-xps-13.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'DL-XPS13',
+      '/images/products/dell-xps-13.svg',
+      [
+        { code: '16-512', ram: '16GB', storage: '512GB SSD', price: 38990000 },
+        { code: '32-1TB', ram: '32GB', storage: '1TB SSD', price: 45990000 },
+      ],
+      [
+        { code: 'SLV', color: 'Bạc Platinum', stock: 10 },
+        { code: 'GRP', color: 'Xám Graphite', stock: 5 },
+      ],
+    ),
   },
   {
     slug: 'lenovo-thinkpad-x1-carbon-gen-12',
@@ -425,26 +359,15 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 45990000,
     image_url: '/images/products/lenovo-x1-carbon.svg',
     is_featured: 0,
-    variants: [
-      {
-        sku: 'LN-X1C12-16-512-BLK',
-        color: 'Đen Carbon',
-        storage: '512GB SSD',
-        ram: '16GB',
-        price: 41990000,
-        stock: 9,
-        image_url: '/images/products/lenovo-x1-carbon.svg',
-      },
-      {
-        sku: 'LN-X1C12-32-1TB-BLK',
-        color: 'Đen Carbon',
-        storage: '1TB SSD',
-        ram: '32GB',
-        price: 48990000,
-        stock: 4,
-        image_url: '/images/products/lenovo-x1-carbon.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'LN-X1C12',
+      '/images/products/lenovo-x1-carbon.svg',
+      [
+        { code: '16-512', ram: '16GB', storage: '512GB SSD', price: 41990000 },
+        { code: '32-1TB', ram: '32GB', storage: '1TB SSD', price: 48990000 },
+      ],
+      [{ code: 'BLK', color: 'Đen Carbon', stock: 9 }],
+    ),
   },
   {
     slug: 'macbook-air-13-m3',
@@ -465,35 +388,20 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 27990000,
     image_url: '/images/products/macbook-air-13-m3.svg',
     is_featured: 1,
-    variants: [
-      {
-        sku: 'MBA13M3-16-256-MDN',
-        color: 'Đêm Xanh Thẳm',
-        storage: '256GB SSD',
-        ram: '16GB',
-        price: 26490000,
-        stock: 22,
-        image_url: '/images/products/macbook-air-13-m3.svg',
-      },
-      {
-        sku: 'MBA13M3-16-512-STL',
-        color: 'Ánh Sao',
-        storage: '512GB SSD',
-        ram: '16GB',
-        price: 31490000,
-        stock: 15,
-        image_url: '/images/products/macbook-air-13-m3.svg',
-      },
-      {
-        sku: 'MBA13M3-24-512-SLV',
-        color: 'Bạc',
-        storage: '512GB SSD',
-        ram: '24GB',
-        price: 36490000,
-        stock: 7,
-        image_url: '/images/products/macbook-air-13-m3.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'MBA13M3',
+      '/images/products/macbook-air-13-m3.svg',
+      [
+        { code: '16-256', ram: '16GB', storage: '256GB SSD', price: 26490000 },
+        { code: '16-512', ram: '16GB', storage: '512GB SSD', price: 31490000 },
+        { code: '24-512', ram: '24GB', storage: '512GB SSD', price: 36490000 },
+      ],
+      [
+        { code: 'MDN', color: 'Đêm Xanh Thẳm', stock: 22 },
+        { code: 'STL', color: 'Ánh Sao', stock: 15 },
+        { code: 'SLV', color: 'Bạc', stock: 10 },
+      ],
+    ),
   },
   {
     slug: 'macbook-air-15-m3',
@@ -514,26 +422,18 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 32990000,
     image_url: '/images/products/macbook-air-15-m3.svg',
     is_featured: 0,
-    variants: [
-      {
-        sku: 'MBA15M3-16-256-GRY',
-        color: 'Xám Không Gian',
-        storage: '256GB SSD',
-        ram: '16GB',
-        price: 31990000,
-        stock: 12,
-        image_url: '/images/products/macbook-air-15-m3.svg',
-      },
-      {
-        sku: 'MBA15M3-16-512-MDN',
-        color: 'Đêm Xanh Thẳm',
-        storage: '512GB SSD',
-        ram: '16GB',
-        price: 36990000,
-        stock: 9,
-        image_url: '/images/products/macbook-air-15-m3.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'MBA15M3',
+      '/images/products/macbook-air-15-m3.svg',
+      [
+        { code: '16-256', ram: '16GB', storage: '256GB SSD', price: 31990000 },
+        { code: '16-512', ram: '16GB', storage: '512GB SSD', price: 36990000 },
+      ],
+      [
+        { code: 'GRY', color: 'Xám Không Gian', stock: 12 },
+        { code: 'MDN', color: 'Đêm Xanh Thẳm', stock: 9 },
+      ],
+    ),
   },
   {
     slug: 'macbook-pro-14-m4',
@@ -554,26 +454,18 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 41990000,
     image_url: '/images/products/macbook-pro-14-m4.svg',
     is_featured: 1,
-    variants: [
-      {
-        sku: 'MBP14M4-16-512-BLK',
-        color: 'Đen Không Gian',
-        storage: '512GB SSD',
-        ram: '16GB',
-        price: 39990000,
-        stock: 14,
-        image_url: '/images/products/macbook-pro-14-m4.svg',
-      },
-      {
-        sku: 'MBP14M4-24-1TB-SLV',
-        color: 'Bạc',
-        storage: '1TB SSD',
-        ram: '24GB',
-        price: 49990000,
-        stock: 6,
-        image_url: '/images/products/macbook-pro-14-m4.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'MBP14M4',
+      '/images/products/macbook-pro-14-m4.svg',
+      [
+        { code: '16-512', ram: '16GB', storage: '512GB SSD', price: 39990000 },
+        { code: '24-1TB', ram: '24GB', storage: '1TB SSD', price: 49990000 },
+      ],
+      [
+        { code: 'BLK', color: 'Đen Không Gian', stock: 14 },
+        { code: 'SLV', color: 'Bạc', stock: 8 },
+      ],
+    ),
   },
   {
     slug: 'macbook-pro-16-m4-pro',
@@ -594,26 +486,18 @@ const SEED_PRODUCTS: SeedProduct[] = [
     original_price: 66990000,
     image_url: '/images/products/macbook-pro-16-m4.svg',
     is_featured: 0,
-    variants: [
-      {
-        sku: 'MBP16M4P-24-512-BLK',
-        color: 'Đen Không Gian',
-        storage: '512GB SSD',
-        ram: '24GB',
-        price: 64990000,
-        stock: 5,
-        image_url: '/images/products/macbook-pro-16-m4.svg',
-      },
-      {
-        sku: 'MBP16M4P-48-1TB-SLV',
-        color: 'Bạc',
-        storage: '1TB SSD',
-        ram: '48GB',
-        price: 79990000,
-        stock: 3,
-        image_url: '/images/products/macbook-pro-16-m4.svg',
-      },
-    ],
+    variants: buildVariantMatrix(
+      'MBP16M4P',
+      '/images/products/macbook-pro-16-m4.svg',
+      [
+        { code: '24-512', ram: '24GB', storage: '512GB SSD', price: 64990000 },
+        { code: '48-1TB', ram: '48GB', storage: '1TB SSD', price: 79990000 },
+      ],
+      [
+        { code: 'BLK', color: 'Đen Không Gian', stock: 5 },
+        { code: 'SLV', color: 'Bạc', stock: 4 },
+      ],
+    ),
   },
 ];
 
