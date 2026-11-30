@@ -10,11 +10,13 @@ import {
   Clock,
   Eye,
   EyeOff,
+  ImagePlus,
   Package,
   Pencil,
   Plus,
   ShoppingBag,
   Trash2,
+  Upload,
   X,
 } from 'lucide-react';
 import type { AdminStats, AdminVariantInput } from '@/lib/admin';
@@ -160,6 +162,8 @@ export default function AdminDashboardClient({
   const [modalOpen, setModalOpen] = useState(false);
   const [formState, setFormState] = useState<ProductFormState>(emptyProductForm);
   const [savingProduct, setSavingProduct] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -271,12 +275,52 @@ export default function AdminDashboardClient({
 
   function openCreateModal() {
     setFormState(emptyProductForm());
+    setUploadError(null);
     setModalOpen(true);
   }
 
   function openEditModal(product: ProductWithVariants) {
     setFormState(productToForm(product));
+    setUploadError(null);
     setModalOpen(true);
+  }
+
+  async function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setUploadingImage(true);
+    setUploadError(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData,
+      });
+      const data = (await res.json()) as { imageUrl?: string; error?: string };
+      if (!res.ok || !data.imageUrl) {
+        setUploadError(data.error ?? 'Không thể tải ảnh lên');
+        return;
+      }
+
+      const uploadedUrl = data.imageUrl;
+      setFormState((prev) => ({
+        ...prev,
+        imageUrl: uploadedUrl,
+        variants: prev.variants.map((v) =>
+          !v.imageUrl || v.imageUrl === prev.imageUrl
+            ? { ...v, imageUrl: uploadedUrl }
+            : v,
+        ),
+      }));
+    } catch {
+      setUploadError('Lỗi kết nối khi tải ảnh lên');
+    } finally {
+      setUploadingImage(false);
+    }
   }
 
   async function handleSaveProduct(e: React.FormEvent) {
@@ -853,19 +897,75 @@ export default function AdminDashboardClient({
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    URL hình ảnh
+                <div className="sm:col-span-2">
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                    Hình ảnh sản phẩm
                   </label>
-                  <input
-                    type="text"
-                    placeholder="/images/products/..."
-                    value={formState.imageUrl}
-                    onChange={(e) =>
-                      setFormState((s) => ({ ...s, imageUrl: e.target.value }))
-                    }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-[#0284C7] focus:outline-none"
-                  />
+                  <div className="flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-3">
+                    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
+                      {formState.imageUrl ? (
+                        <img
+                          src={formState.imageUrl}
+                          alt={formState.name || 'Xem trước ảnh sản phẩm'}
+                          className="h-full w-full object-contain p-1"
+                        />
+                      ) : (
+                        <ImagePlus className="h-7 w-7 text-slate-400" />
+                      )}
+                    </div>
+
+                    <div className="flex flex-1 flex-col gap-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label
+                          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 ${
+                            uploadingImage ? 'pointer-events-none opacity-60' : ''
+                          }`}
+                        >
+                          <Upload className="h-3.5 w-3.5" />
+                          {uploadingImage
+                            ? 'Đang tải ảnh lên...'
+                            : formState.imageUrl
+                              ? 'Đổi ảnh khác'
+                              : 'Chọn ảnh từ máy'}
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
+                            onChange={handleImageUpload}
+                            disabled={uploadingImage}
+                            className="sr-only"
+                          />
+                        </label>
+
+                        {formState.imageUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFormState((s) => ({
+                                ...s,
+                                imageUrl: '',
+                                variants: s.variants.map((v) =>
+                                  v.imageUrl === s.imageUrl
+                                    ? { ...v, imageUrl: '' }
+                                    : v,
+                                ),
+                              }))
+                            }
+                            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-100"
+                          >
+                            Xóa ảnh
+                          </button>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500">
+                        Hỗ trợ PNG, JPG, WEBP, GIF (tối đa 5MB).
+                      </p>
+                      {uploadError && (
+                        <p className="text-xs font-medium text-rose-600">
+                          {uploadError}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-slate-700">
@@ -1169,10 +1269,14 @@ export default function AdminDashboardClient({
                 </button>
                 <button
                   type="submit"
-                  disabled={savingProduct}
+                  disabled={savingProduct || uploadingImage}
                   className="rounded-xl bg-[#0284C7] px-5 py-2 text-sm font-semibold text-white hover:bg-[#0369A1] disabled:opacity-60"
                 >
-                  {savingProduct ? 'Đang lưu...' : 'Lưu sản phẩm'}
+                  {savingProduct
+                    ? 'Đang lưu...'
+                    : uploadingImage
+                      ? 'Đang tải ảnh...'
+                      : 'Lưu sản phẩm'}
                 </button>
               </div>
             </form>
