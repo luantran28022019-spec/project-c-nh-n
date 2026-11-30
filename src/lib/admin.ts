@@ -129,9 +129,11 @@ function getProductWithVariantsById(
 
   if (!product) return null;
 
-  const variants = db
-    .prepare('SELECT * FROM product_variants WHERE product_id = ? ORDER BY price ASC, id ASC')
-    .all(productId) as unknown as ProductVariant[];
+  const variants = (
+    db
+      .prepare('SELECT * FROM product_variants WHERE product_id = ? ORDER BY price ASC, id ASC')
+      .all(productId) as unknown as ProductVariant[]
+  ).map((v) => ({ ...v }));
 
   return {
     ...product,
@@ -147,7 +149,9 @@ function attachOrderItems(db: DatabaseSync, orders: Order[]): OrderWithItems[] {
   );
   return orders.map((order) => ({
     ...order,
-    items: selectItems.all(order.id) as unknown as OrderItem[],
+    items: (selectItems.all(order.id) as unknown as OrderItem[]).map((item) => ({
+      ...item,
+    })),
   }));
 }
 

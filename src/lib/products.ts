@@ -47,7 +47,7 @@ function attachVariants(
   const variantsByProduct = new Map<number, ProductVariant[]>();
   for (const variant of variants) {
     const list = variantsByProduct.get(variant.product_id) ?? [];
-    list.push(variant);
+    list.push({ ...variant });
     variantsByProduct.set(variant.product_id, list);
   }
 

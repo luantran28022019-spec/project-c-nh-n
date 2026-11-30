@@ -217,5 +217,5 @@ export async function getSessionUser(
     )
     .get(payload.userId) as PublicUser | undefined;
 
-  return user ?? null;
+  return user ? { ...user } : null;
 }

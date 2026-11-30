@@ -72,7 +72,9 @@ function attachItemsToOrders(
 
   return orders.map((order) => ({
     ...order,
-    items: selectItems.all(order.id) as unknown as OrderItem[],
+    items: (selectItems.all(order.id) as unknown as OrderItem[]).map((item) => ({
+      ...item,
+    })),
   }));
 }
 
@@ -304,7 +306,7 @@ export function getOrderByCode(
 
   return {
     ...order,
-    items,
+    items: items.map((item) => ({ ...item })),
   };
 }
 
@@ -337,6 +339,6 @@ export function trackOrder(
 
   return {
     ...order,
-    items,
+    items: items.map((item) => ({ ...item })),
   };
 }
