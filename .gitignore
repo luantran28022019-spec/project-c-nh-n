@@ -3,4 +3,5 @@ node_modules/
 data/*.db*
 .superpowers/
 .env*
+tsconfig.tsbuildinfo
 
