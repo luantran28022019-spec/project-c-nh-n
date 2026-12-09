@@ -25,7 +25,7 @@ export function initSchema(db: DatabaseSync): void {
       slug TEXT NOT NULL UNIQUE,
       name TEXT NOT NULL,
       brand TEXT NOT NULL,
-      category TEXT NOT NULL CHECK (category IN ('PHONE', 'LAPTOP', 'MACBOOK')),
+      category TEXT NOT NULL CHECK (category IN ('PHONE', 'LAPTOP', 'TABLET')),
       description TEXT NOT NULL,
       specs_json TEXT NOT NULL,
       base_price INTEGER NOT NULL,

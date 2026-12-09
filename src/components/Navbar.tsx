@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Smartphone,
+  Tablet,
   User as UserIcon,
   X,
 } from 'lucide-react';
@@ -59,7 +60,7 @@ export function OrcaLogoMark({ className = 'h-9 w-9' }: { className?: string }) 
 const NAV_ITEMS = [
   { href: '/category/PHONE', label: 'Điện thoại', icon: Smartphone },
   { href: '/category/LAPTOP', label: 'Laptop', icon: Laptop },
-  { href: '/category/MACBOOK', label: 'MacBook', icon: Laptop },
+  { href: '/category/TABLET', label: 'Tablet', icon: Tablet },
   { href: '/track', label: 'Tra cứu đơn', icon: PackageSearch },
 ];
 
@@ -110,8 +111,17 @@ export default function Navbar({ user }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40">
+      {/* Top Announcement Ribbon */}
+      <div className="bg-gradient-to-r from-[#070E1D] via-[#0F1B33] to-[#0C4A6E] px-4 py-1.5 text-center text-[11px] font-medium text-sky-100 sm:text-xs">
+        <span className="inline-flex items-center gap-2">
+          <ShieldCheck className="h-3.5 w-3.5 text-sky-300" aria-hidden="true" />
+          Chính hãng 100% VN/A • Miễn phí giao hỏa tốc 2H • Trả góp 0% lãi suất
+        </span>
+      </div>
+
+      <div className="border-b border-slate-200/75 bg-white/80 backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         {/* Brand */}
         <Link
           href="/"
@@ -250,6 +260,7 @@ export default function Navbar({ user }: NavbarProps) {
       </div>
 
       {/* Mobile Drawer */}
+      </div>
       {mobileOpen && (
         <div className="border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
           <form onSubmit={handleSearchSubmit} className="mb-4">
@@ -263,7 +274,7 @@ export default function Navbar({ user }: NavbarProps) {
                 aria-label="Tìm kiếm sản phẩm"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm điện thoại, laptop, MacBook..."
+                placeholder="Tìm điện thoại, laptop, tablet..."
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pr-3 pl-10 text-sm text-[#0F172A] focus:border-[#0284C7] focus:bg-white focus:outline-none"
               />
             </div>

@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 const CATEGORY_LABELS: Record<ProductCategory, string> = {
   PHONE: 'Điện thoại',
   LAPTOP: 'Laptop',
-  MACBOOK: 'MacBook',
+  TABLET: 'Tablet',
 };
 
 export default async function ProductDetailPage({

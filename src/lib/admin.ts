@@ -68,7 +68,7 @@ const VALID_PAYMENT_STATUSES: ReadonlySet<PaymentStatus> = new Set([
 const VALID_CATEGORIES: ReadonlySet<ProductCategory> = new Set([
   'PHONE',
   'LAPTOP',
-  'MACBOOK',
+  'TABLET',
 ]);
 
 function slugify(text: string): string {

@@ -187,15 +187,19 @@ export default function ProductDetailClient({
       <div className="grid gap-8 lg:grid-cols-12">
         {/* Sticky Image Showcase */}
         <div className="lg:col-span-6">
-          <div className="lg:sticky lg:top-24">
-            <div className="relative flex aspect-square items-center justify-center rounded-3xl border border-slate-200/80 bg-white p-10 shadow-xs">
+          <div className="lg:sticky lg:top-28">
+            <div className="card-elevated relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[28px] border border-slate-200/80 bg-gradient-to-br from-[#F6F8FC] via-[#EEF2F7] to-[#E8EEF6]">
               <img
                 src={selectedVariant.image_url || product.image_url}
                 alt={`${product.name} - ${selectedVariant.color}`}
-                className="max-h-full max-w-full object-contain"
+                className={
+                  (selectedVariant.image_url || product.image_url).endsWith('.jpg')
+                    ? 'h-full w-full object-cover'
+                    : 'max-h-full max-w-full object-contain p-8'
+                }
               />
               {discountPercent > 0 && (
-                <span className="absolute top-5 left-5 rounded-full bg-[#E11D48] px-3 py-1 text-xs font-bold text-white shadow-xs tabular-nums">
+                <span className="absolute top-5 left-5 rounded-full bg-gradient-to-r from-rose-600 to-orange-500 px-3.5 py-1 text-xs font-bold text-white shadow-md tabular-nums">
                   Tiết kiệm {discountPercent}%
                 </span>
               )}

@@ -22,7 +22,7 @@ describe('SQLite schema & seed', () => {
     const categorySet = new Set(categories.map((c) => c.category));
     expect(categorySet.has('PHONE')).toBe(true);
     expect(categorySet.has('LAPTOP')).toBe(true);
-    expect(categorySet.has('MACBOOK')).toBe(true);
+    expect(categorySet.has('TABLET')).toBe(true);
 
     const variantCountRow = db
       .prepare('SELECT COUNT(*) AS count FROM product_variants')

@@ -24,11 +24,11 @@ const CATEGORY_META: Record<
     description:
       'Laptop mỏng nhẹ, đồ họa và gaming mạnh mẽ từ Dell, ASUS, Lenovo.',
   },
-  MACBOOK: {
-    title: 'MacBook chính hãng Apple',
-    badge: 'Apple Silicon M3 & M4',
+  TABLET: {
+    title: 'Tablet chính hãng',
+    badge: 'iPad & Android Tablet',
     description:
-      'MacBook Air và MacBook Pro chip Apple Silicon hiệu năng vượt trội.',
+      'Máy tính bảng iPad Pro, iPad Air, Galaxy Tab và Xiaomi Pad màn hình sắc nét, hiệu năng mạnh mẽ.',
   },
 };
 
@@ -61,10 +61,18 @@ export default async function CategoryPage({
       </nav>
 
       {/* Category Bento Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F172A] via-slate-900 to-[#075985] px-7 py-10 text-white shadow-lg sm:px-10">
+      <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-[#070E1D] via-[#0F1B33] to-[#0C4A6E] px-7 py-10 text-white shadow-xl sm:px-10">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-[#0284C7]/25 blur-3xl"
+          className="bg-hero-grid pointer-events-none absolute inset-0 opacity-50"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-20 h-72 w-72 rounded-full bg-sky-400/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-indigo-500/20 blur-3xl"
         />
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>

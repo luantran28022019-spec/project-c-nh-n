@@ -34,11 +34,11 @@ describe('products catalog queries', () => {
   it('test_list_products_filters_by_category_brand_price_and_search', () => {
     const db = createSeededDb();
 
-    // Filter by category MACBOOK
-    const macbooks = listProducts(db, { category: 'MACBOOK' });
-    expect(macbooks.length).toBeGreaterThanOrEqual(1);
-    expect(macbooks.every((p) => p.category === 'MACBOOK')).toBe(true);
-    expect(macbooks.every((p) => p.variants.length >= 1)).toBe(true);
+    // Filter by category TABLET
+    const tablets = listProducts(db, { category: 'TABLET' });
+    expect(tablets.length).toBeGreaterThanOrEqual(1);
+    expect(tablets.every((p) => p.category === 'TABLET')).toBe(true);
+    expect(tablets.every((p) => p.variants.length >= 1)).toBe(true);
 
     // Filter by brand
     const applePhones = listProducts(db, { category: 'PHONE', brand: 'Apple' });

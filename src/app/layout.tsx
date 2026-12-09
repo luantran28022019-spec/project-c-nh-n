@@ -21,9 +21,9 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: 'Orca — Cửa hàng Điện thoại, Laptop & MacBook chính hãng',
+  title: 'Orca — Cửa hàng Điện thoại, Laptop & Tablet chính hãng',
   description:
-    'Hệ thống bán lẻ điện thoại, laptop và MacBook chính hãng tại Việt Nam với giá tốt và giao hàng nhanh.',
+    'Hệ thống bán lẻ điện thoại, laptop và tablet chính hãng tại Việt Nam với giá tốt và giao hàng nhanh.',
 };
 
 export default async function RootLayout({

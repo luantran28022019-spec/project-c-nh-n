@@ -6,7 +6,7 @@ import type { ProductCategory } from '@/lib/types';
 const VALID_CATEGORIES = new Set<ProductCategory>([
   'PHONE',
   'LAPTOP',
-  'MACBOOK',
+  'TABLET',
 ]);
 
 const VALID_SORTS = new Set<NonNullable<ProductFilters['sort']>>([

@@ -18,7 +18,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-sm leading-relaxed text-slate-400">
-              Hệ thống bán lẻ Điện thoại, Laptop và MacBook chính hãng tại Việt
+              Hệ thống bán lẻ Điện thoại, Laptop và Tablet chính hãng tại Việt
               Nam. Bảo hành chuẩn hãng, giao nhanh toàn quốc.
             </p>
           </div>
@@ -46,10 +46,10 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  href="/category/MACBOOK"
+                  href="/category/TABLET"
                   className="text-slate-300 transition hover:text-sky-300"
                 >
-                  MacBook Air &amp; Pro
+                  Tablet &amp; iPad chính hãng
                 </Link>
               </li>
             </ul>

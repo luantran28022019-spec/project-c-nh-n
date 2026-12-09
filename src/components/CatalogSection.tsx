@@ -35,7 +35,7 @@ const CATEGORY_TABS: Array<{ value: ProductCategory | ''; label: string }> = [
   { value: '', label: 'Tất cả' },
   { value: 'PHONE', label: 'Điện thoại' },
   { value: 'LAPTOP', label: 'Laptop' },
-  { value: 'MACBOOK', label: 'MacBook' },
+  { value: 'TABLET', label: 'Tablet' },
 ];
 
 export default function CatalogSection({
@@ -152,21 +152,20 @@ export default function CatalogSection({
       </div>
 
       {/* Filter Bar */}
-      <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-xs sm:p-5">
+      <div className="glass-panel space-y-4 rounded-[28px] border border-slate-200/80 p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-            <SlidersHorizontal
-              className="h-3.5 w-3.5 text-[#0284C7]"
-              aria-hidden="true"
-            />
-            Bộ lọc sản phẩm
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-[#0284C7]">
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            Bộ lọc thông minh
           </div>
 
           {!lockedCategory && (
             <div
               role="group"
               aria-label="Lọc nhanh theo danh mục"
-              className="flex flex-wrap gap-1.5"
+              className="flex flex-wrap gap-1.5 rounded-full bg-slate-100/90 p-1"
             >
               {CATEGORY_TABS.map((tab) => {
                 const active = category === tab.value;
@@ -176,10 +175,10 @@ export default function CatalogSection({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setCategory(tab.value)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition duration-200 ${
+                    className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all duration-200 ${
                       active
-                        ? 'bg-[#0F172A] text-white shadow-xs'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-[#0F172A]'
+                        ? 'bg-gradient-to-r from-[#0F172A] to-[#0C4A6E] text-white shadow-sm'
+                        : 'text-slate-600 hover:bg-white/80 hover:text-[#0F172A]'
                     }`}
                   >
                     {tab.label}

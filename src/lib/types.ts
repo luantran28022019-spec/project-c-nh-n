@@ -1,6 +1,6 @@
 export type UserRole = 'CUSTOMER' | 'ADMIN';
 
-export type ProductCategory = 'PHONE' | 'LAPTOP' | 'MACBOOK';
+export type ProductCategory = 'PHONE' | 'LAPTOP' | 'TABLET';
 
 export type PaymentMethod = 'COD' | 'VIETQR';
 

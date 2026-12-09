@@ -55,7 +55,7 @@ const PAYMENT_STATUS_OPTIONS: Array<{ value: PaymentStatus; label: string }> = [
 const CATEGORY_OPTIONS: Array<{ value: ProductCategory; label: string }> = [
   { value: 'PHONE', label: 'Điện thoại' },
   { value: 'LAPTOP', label: 'Laptop' },
-  { value: 'MACBOOK', label: 'MacBook' },
+  { value: 'TABLET', label: 'Tablet' },
 ];
 
 interface SpecRow {

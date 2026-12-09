@@ -69,7 +69,7 @@ export default function CartPage() {
             Giỏ hàng đang trống
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Hãy khám phá các sản phẩm điện thoại, laptop và MacBook chính hãng tại Orca.
+            Hãy khám phá các sản phẩm điện thoại, laptop và tablet chính hãng tại Orca.
           </p>
           <Link
             href="/"
